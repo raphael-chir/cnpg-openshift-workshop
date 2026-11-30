@@ -1,143 +1,131 @@
-[![Generic badge](https://img.shields.io/badge/Version-1.0.0--rc.1-blue.svg)](https://shields.io/)
-[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://GitHub.com/Naereen/StrapDown.js/graphs/commit-activity)
-![Maintainer](https://img.shields.io/badge/maintainer-raphael.chir@enterprisedb.com-blue)
-# CNPG OpenShift Workshop
+# PostgreSQL on OpenShift — Hands-on Workshop
 
-A hands-on workshop on EDB CloudNativePG (CNPG) running on OpenShift.
+Deploy, operate, protect, and upgrade PostgreSQL on OpenShift using the **EDB CloudNativePG operator**.
 
-It runs on OpenShift Local (CRC) for development and testing, and on Red Hat
-OpenShift Dev Spaces for participants, who only have namespace-scoped permissions.
-Administrator scripts run from macOS (Apple Silicon) or Linux (amd64 or arm64).
+This workshop is guided and hands-on. You will work in your own OpenShift namespace, using a terminal in **OpenShift Dev Spaces**. No previous operator experience is required, but basic `oc` and PostgreSQL knowledge helps.
 
-## Status
+## What you will do
 
-| Part | State |
-|---|---|
-| Prerequisite checker (`setup/prereq.sh`) | implemented |
-| EDB operator, MinIO and Dev Spaces installation | implemented |
-| EDB CLI plugin installation | implemented |
-| Participant provisioning (`setup/prepare-participant.sh`) | implemented (HTPasswd users, projects, admin role) |
-| Devfile, scenarios, templates | placeholders |
+| Step | Lab | What you will learn |
+| --- | --- | --- |
+| 01 | Deploy a cluster | Create a three-instance PostgreSQL cluster with the operator. |
+| 02 | Explore the cluster | Inspect Pods, services, storage, and cluster status. |
+| 03 | Generate a workload | Connect to PostgreSQL, create data, and run queries. |
+| 04 | Administer PostgreSQL | Explore day-to-day configuration and operations. |
+| 05 | Back up | Create and inspect a backup stored in MinIO. |
+| 06 | Restore | Recover the backup into a separate PostgreSQL cluster. |
+| 07 | High availability | Observe replication and availability behavior. |
+| 08 | Failover | Simulate a failure and inspect recovery. |
+| 09 | Upgrade PostgreSQL | Explore minor and major version upgrades. |
+| 10 | Football Cup simulation | Apply the concepts in a final hands-on scenario. |
 
-## Requirements
+**Outcome:** You will understand how an operator manages the PostgreSQL lifecycle on OpenShift, from deployment through recovery and upgrades.
 
-- `oc`, logged in to the target cluster (`oc login`). The install scripts act on the **current context**
-  and print the cluster and user before changing anything.
-- Cluster-admin privileges for the administrator scripts.
-- `helm` (MinIO installation), `curl` (CLI installation) and `htpasswd` (participant provisioning; included in macOS,
-  package `httpd-tools` or `apache2-utils` on Linux).
-- Outbound access to `raw.githubusercontent.com` and `github.com` (CLI plugin), `charts.min.io` (MinIO chart),
-  Docker Hub (MinIO images) and `docker.enterprisedb.com` (EDB images). Mirrored or air-gapped clusters are not covered.
-- A default StorageClass.
-- `envsubst` (package `gettext`; on macOS `brew install gettext && brew link --force gettext`).
-- Bash 3.2 or later (the macOS system bash is enough).
+## Join the workshop
 
-On OpenShift Local, make `oc` available and log in first:
+Your instructor provides an OpenShift environment with:
 
-```sh
-eval $(crc oc-env)
-oc login -u kubeadmin ...
+- OpenShift Dev Spaces and access to your workspace.
+- The EDB PostgreSQL operator already installed.
+- A shared MinIO service for backups.
+- Your own namespace and the permissions needed for the labs.
+
+**Getting started**
+
+1. Open the Dev Spaces URL provided by your instructor.
+2. Start your workspace and open its terminal.
+3. Check your identity and namespace:
+
+   ```bash
+   oc whoami
+   oc project
+   ```
+
+4. From the workshop repository, review the available labs:
+
+   ```bash
+   ls scenarios/*.sh
+   ```
+
+5. Follow the instructor's instructions to run the scenarios **in order**.
+
+> The workshop uses your assigned namespace. Do not create or delete namespaces, install operators, or change shared MinIO resources.
+
+## How the labs work
+
+Each scenario is a guided shell script. It explains the objective, shows the commands being executed, and pauses so you can inspect the results.
+
+You will use:
+
+- `oc` to inspect OpenShift resources.
+- `oc cnp` to interact with PostgreSQL clusters.
+- SQL to examine and validate data.
+- MinIO as S3-compatible storage for backup and recovery.
+
+The restore lab creates a **separate** cluster: the original PostgreSQL cluster remains unchanged.
+
+## Bonus — Run it at home with OpenShift Local (CRC)
+
+You can reproduce the workshop on your own machine, provided you have access to the required EDB images and operator.
+
+**Prerequisites**
+
+- A computer capable of running OpenShift Local, with sufficient CPU, RAM, and disk space.
+- OpenShift Local (`crc`) and the `oc` CLI.
+- An EDB subscription or trial entitlement for the operator and PostgreSQL images.
+- A compatible S3 endpoint such as MinIO for backup/restore.
+
+**1. Start OpenShift Local**
+
+Install a compatible OpenShift Local release following the [official documentation](https://developers.redhat.com/products/openshift-local/overview), then start your cluster:
+
+```bash
+crc setup
+crc start
+
+eval "$(crc oc-env)"
+crc console --credentials
 ```
 
-## Administrator workflow
+> Use the API URL and credentials displayed by `crc console --credentials` to log in with `oc login`. `crc` versions and supported OpenShift releases vary.
 
-```sh
-cp .env.example .env            # then set EDB_SUBSCRIPTION_TOKEN (never committed)
+**2. Prepare the workshop services**
 
-./setup/prereq.sh admin         # read-only checks; use "admin --crc" on OpenShift Local
-./setup/install-operator.sh     # EDB CloudNativePG operator, through OLM
-./setup/install-minio.sh        # MinIO in minio-system, bucket "cnpg"
-./setup/install-devspaces.sh    # Red Hat OpenShift Dev Spaces
+The instructor-provided environment is **not** created automatically by CRC. Before running the labs, you must provision:
+
+1. The EDB operator and image pull credentials.
+2. MinIO (or another S3-compatible object store) and the `cnpg` bucket.
+3. A namespace for the labs and the `minio-creds` Secret.
+4. The workshop repository and any required CLI extensions, including `oc cnp`.
+
+The workshop manifests expect the MinIO endpoint:
+
+```text
+http://minio.minio-system.svc.cluster.local:9000
 ```
 
-All scripts are safe to run again. Each prints its target and results through `lib/logger.sh`
-(`NO_COLOR=1` disables colors). Exit codes: 0 success, 1 failure, 2 invalid arguments.
+If your local service has a different name or namespace, adjust the manifests accordingly. Use unique object-store paths when repeating the labs.
 
-- **Operator:** installs from the `fast` channel of `certified-operators` (latest release) with automatic upgrades.
-  The pull secret `postgresql-operator-pull-secret` is created from `EDB_SUBSCRIPTION_TOKEN`
-  (exported, or in `.env`; an exported value wins). Without a token, an existing secret is reused.
-- **MinIO:** credentials default to `admin` / `password`. Override with `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD`;
-  without overrides, the credentials already stored in the Secret `minio-root-credentials` are kept.
-  Internal endpoint: `http://minio.minio-system.svc.cluster.local:9000`.
-  On OpenShift the script also creates an edge-TLS Route `minio-console` for the console (an existing Route is kept; a Route pointing
-  elsewhere only triggers a warning) and prints its URL, which you can read again with
-  `oc get route minio-console -n minio-system -o jsonpath='https://{.spec.host}{"\n"}'`.
-  Two ports: the **S3 API** is `minio:9000` (in-cluster only, used by PostgreSQL backups) and the **console** is `minio-console:9001`
-  (the Route). The console login is the **MinIO** root user and password (`admin` / `password` by default, or the values in the
-  Secret `minio-root-credentials`), not an OpenShift account. It is an administrative interface: outside an isolated lab, restrict
-  access to it (network policy, VPN, or no Route).
-- **Dev Spaces:** existing OperatorGroups, Subscriptions and CheClusters are never overwritten or deleted.
-  An incompatible existing installation stops the script with an explanation.
+**3. Run the labs**
 
-## Participant workflow
+Clone the workshop repository, adapt the namespace and configuration to your local environment, and run the scenarios in the same order as the table above.
 
-Participants use Dev Spaces. Each participant works in a project of their own; the EDB image pull secret is
-provided by the operator, so participants do not create it.
+> **Important:** The local CRC setup is an optional self-guided exercise, not a one-command installation. Operator installation, MinIO provisioning, and Dev Spaces setup are separate prerequisites. Your local environment may need more resources than the classroom setup.
 
-### Provisioning participants (administrator)
+## Useful commands
 
-```sh
-./setup/prepare-participant.sh --count 15                                  # developer01..developer15
-./setup/prepare-participant.sh --count 15 --prefix developer --project-prefix workshop   # same, explicit
+```bash
+oc project
+oc get clusters
+oc get pods,pvc
+oc get backups
+oc cnp status <cluster-name>
 ```
 
-The user, project and cluster name prefixes and the default participant count are defined in `setup/workshop.env`
-(defaults: `developer`, `workshop`, `pg`, 15; each can be overridden from the environment). The `scenarios/` scripts
-use the default `workshop-<user>` and `pg-<user>` names, so change the project or cluster prefix there too.
+## Cleanup
 
-For each participant the script creates the OpenShift user, a dedicated project and a namespace-scoped `admin` role binding
-(never cluster-admin; no SCC, operator, Dev Spaces, PostgreSQL or MinIO changes). It prints the table of users and projects
-and checks that each project has a RoleBinding to the `admin` ClusterRole for its user; creating an EDB `Cluster` is tested after the first login.
+Follow the cleanup prompts in each scenario. Remove only resources in **your** namespace. Do not delete shared workshop infrastructure or other participants' backup data.
 
-| Count | User and password | Project |
-|---|---|---|
-| `--count 3` | `developer01`, `developer02`, `developer03` | `workshop-developer01`, `workshop-developer02`, `workshop-developer03` |
+---
 
-- **Prerequisites:** `oc` logged in as cluster-admin, `htpasswd`, and the EDB operator installed (`install-operator.sh`).
-- **Authentication:** the cluster must already have an HTPasswd identity provider that uses the secret
-  `openshift-config/htpass-secret` (key `htpasswd`). The script checks this and never edits the OAuth configuration. To create it once, put
-  an initial file in that secret and add an entry like this with `oc edit oauth cluster` (keep your existing providers):
-  `{name: developer, mappingMethod: claim, type: HTPasswd, htpasswd: {fileData: {name: htpass-secret}}}`.
-  The script then downloads the file, adds only the missing users with bcrypt and replaces the `htpasswd` key. Existing users and
-  their password hashes are preserved, so re-running never resets a password. OpenShift recreates the OAuth pod after the secret changes, so
-  new credentials can take 1-2 minutes to work: a login that fails right after provisioning is expected, not an error (retry once the
-  authentication operator is healthy again). The script does not wait for it.
-- **Login = password:** each password equals the user name (`developer01` / `developer01`), and the script prints it. A user appears in
-  OpenShift (`oc get users`) only after the first login; that is not an error.
-- **Idempotent:** existing projects and role bindings are reused, missing ones are added, and `--count 20` after `--count 15` only adds
-  `developer16` to `developer20`. If the secret update fails, no project is touched.
-- **Warning:** predictable credentials are for an isolated, temporary training cluster only. Enterprise OpenShift environments usually
-  use an external identity provider managed by Red Hat or the organization (LDAP, OIDC, ...): do not use this script there; create
-  projects and role bindings with your own tooling instead.
-
-## Command-line tools
-
-The workshop uses `oc` for OpenShift, `oc cnp` for EDB CloudNativePG and `psql` for PostgreSQL.
-
-Install the EDB CloudNativePG plugin locally (macOS or Linux, amd64 or arm64; no sudo, no cluster needed):
-
-```sh
-./setup/install-cnp-cli.sh
-```
-
-It installs `kubectl-cnp` v1.30.2 (the version matching the workshop's EDB operator 1.30.2) into `$HOME/bin`.
-The version is pinned because the GitHub "latest" release can point to a release candidate that has no downloadable binaries.
-To use another release, set `CNP_CLI_VERSION`:
-
-```sh
-CNP_CLI_VERSION=v1.30.2 ./setup/install-cnp-cli.sh
-```
-
-The script is safe to run again: a working installation is left untouched.
-It never edits your shell configuration. If `$HOME/bin` is not in your `PATH`, add it yourself:
-
-```sh
-export PATH="$HOME/bin:$PATH"
-```
-
-Check the result with `command -v kubectl-cnp` and `oc cnp --help`.
-
-`oc cnp` and `oc cnpg` are two different plugins:
-
-- `oc cnp` runs the EDB plugin (`kubectl-cnp`), which is the one this workshop uses with the EDB operator.
-- `oc cnpg` runs the community plugin (`kubectl-cnpg`). It is not installed by the workshop and is not interchangeable with the EDB one.
+**Workshop focus:** PostgreSQL operations on OpenShift — not OpenShift cluster administration.
