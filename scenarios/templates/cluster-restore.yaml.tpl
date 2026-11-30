@@ -1,8 +1,8 @@
 apiVersion: postgresql.k8s.enterprisedb.io/v1
 kind: Cluster
 metadata:
-  name: ${CLUSTER_NAME}-restore
-  namespace: ${NAMESPACE}
+  name: pg-user02-restore
+  namespace: workshop-user02
 
 spec:
   imageName: docker.enterprisedb.com/k8s/postgresql:17.6
@@ -34,14 +34,14 @@ spec:
 
   bootstrap:
     recovery:
-      source: ${CLUSTER_NAME}
+      source: pg-user02
 
   externalClusters:
-    - name: ${CLUSTER_NAME}
+    - name: pg-user02
       barmanObjectStore:
         destinationPath: "s3://cnpg/"
         endpointURL: "http://minio.minio-system.svc.cluster.local:9000"
-        serverName: ${CLUSTER_NAME}
+        serverName: pg-user02
         s3Credentials:
           accessKeyId:
             name: minio-creds
@@ -49,19 +49,3 @@ spec:
           secretAccessKey:
             name: minio-creds
             key: ACCESS_SECRET_KEY
-
-  backup:
-    barmanObjectStore:
-      destinationPath: "s3://cnpg/"
-      endpointURL: "http://minio.minio-system.svc.cluster.local:9000"
-      serverName: ${CLUSTER_NAME}-restore
-      s3Credentials:
-        accessKeyId:
-          name: minio-creds
-          key: ACCESS_KEY_ID
-        secretAccessKey:
-          name: minio-creds
-          key: ACCESS_SECRET_KEY
-      data:
-        immediateCheckpoint: true
-    retentionPolicy: "1d"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
 # CNPG OpenShift Workshop - Scenario 06
-# PostgreSQL 18 Backup Restore
+# PostgreSQL Backup Restore
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 
@@ -19,7 +19,7 @@ show_instruct() {
   ui_note "
 # 06 / PostgreSQL Backup Restore
 
-Restore PostgreSQL 18 from MinIO using native Barman Object Store.
+Restore PostgreSQL from MinIO using native Barman Object Store.
 
 ## Objectives
 - Verify the available backups
@@ -28,11 +28,11 @@ Restore PostgreSQL 18 from MinIO using native Barman Object Store.
 - Verify restored data and cluster health
 
 ## Expected outcome
-A new PostgreSQL 18 cluster is running with restored data.
+A new PostgreSQL cluster is running with restored data.
 
 ## Important
 - The source cluster remains unchanged.
-- The backup must have been created with PostgreSQL 18.
+- The backup must have been created (same PostgreSQL major version).
 - Recovery uses native Barman, not the plugin.
 "
   ui_pause
@@ -40,7 +40,7 @@ A new PostgreSQL 18 cluster is running with restored data.
 
 play() {
   ui_info "Verify available backups"
-  ui_command "oc get backups"
+  ui_command "oc get backups -o wide"
   ui_pause
 
   ui_info "Verify MinIO credentials"
@@ -51,10 +51,21 @@ play() {
   ui_command "cat ${RESTORE_MANIFEST}"
   ui_pause
 
+  ui_info "Force WAL switch to trigger archiving"
+  ui_command "oc cnp psql ${CLUSTER_NAME} -- postgres -c 'SELECT pg_switch_wal();'"
+  sleep 5
+  ui_info "Monitor WAL archiving"
+  ui_watch "oc cnp psql ${CLUSTER_NAME} -- postgres -c 'SELECT last_archived_wal, last_archived_time, failed_count FROM pg_stat_archiver;'"
+  ui_pause
+
   ui_confirm "Restore PostgreSQL into ${RESTORE_CLUSTER}?" || return 0
 
   ui_info "Create PostgreSQL recovery cluster"
   ui_command "oc apply -f ${RESTORE_MANIFEST}"
+  ui_pause
+
+  ui_info "Monitor PostgreSQL cluster initialization"
+  ui_watch "oc cnp status ${RESTORE_CLUSTER}"
   ui_pause
 
   ui_info "Verify recovery cluster resource"
@@ -65,11 +76,11 @@ play() {
   ui_command "oc get pods,jobs,pvc -l k8s.enterprisedb.io/cluster=${RESTORE_CLUSTER}"
   ui_pause
 
-  ui_info "Observe PostgreSQL recovery"
-  ui_watch "oc get pods -l k8s.enterprisedb.io/cluster=${RESTORE_CLUSTER} -L k8s.enterprisedb.io/instanceRole"
+  ui_info "Wait for PostgreSQL recovery completion"
+  ui_command "oc wait cluster/${RESTORE_CLUSTER} --for=condition=Ready --timeout=300s"
   ui_pause
 
-  ui_info "Verify PostgreSQL 18"
+  ui_info "Verify PostgreSQL version"
   ui_command "oc cnp psql ${RESTORE_CLUSTER} -- app -c \"SHOW server_version;\""
   ui_pause
 
@@ -80,6 +91,12 @@ play() {
   ui_info "Verify PostgreSQL objects"
   ui_command "oc cnp psql ${RESTORE_CLUSTER} -- app -c \"\\dt\""
   ui_pause
+
+  ui_info "Cleanup restored PostgreSQL cluster"
+  if ui_confirm "Delete restored cluster ${RESTORE_CLUSTER} ?"; then
+    ui_command "oc delete cluster ${RESTORE_CLUSTER} --ignore-not-found"
+    ui_pause
+  fi
 
   ui_success "PostgreSQL restore scenario completed."
   ui_info "Next scenario: 07_high_availability.sh"
