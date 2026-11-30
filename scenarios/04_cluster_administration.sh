@@ -55,7 +55,7 @@ play() {
   ui_watch "oc get pods -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME} -L k8s.enterprisedb.io/instanceRole"
 
   ui_success "Cluster administration scenario completed."
-  ui_info "Next scenario: 05_high_availability.sh"
+  ui_info "Next scenario: 05_backup.sh"
 }
 
 main() {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# CNPG OpenShift Workshop - Scenario 06
+# CNPG OpenShift Workshop - Scenario 08
 # Automatic failover: primary storage failure
 # -----------------------------------------------------------------------------
 
@@ -17,7 +17,7 @@ CLUSTER_NAME="pg-${USER_NAME}"
 
 show_instruct() {
   ui_note "
-# 06 / Automatic Failover
+# 08 / Automatic Failover
 
 ## Objectives
 - Identify the current PostgreSQL primary

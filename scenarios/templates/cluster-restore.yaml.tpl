@@ -5,7 +5,7 @@ metadata:
   namespace: ${NAMESPACE}
 
 spec:
-  imageName: docker.enterprisedb.com/k8s/postgresql:18
+  imageName: docker.enterprisedb.com/k8s/postgresql:17.6
   instances: 1
 
   enableSuperuserAccess: true

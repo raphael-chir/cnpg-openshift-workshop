@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# CNPG OpenShift Workshop - Scenario 04
+# CNPG OpenShift Workshop - Scenario 05
 # PostgreSQL Backup
 # -----------------------------------------------------------------------------
 
@@ -18,7 +18,7 @@ BACKUP_NAME="${CLUSTER_NAME}-backup"
 
 show_instruct() {
   ui_note "
-# 04 / PostgreSQL Backup
+# 05 / PostgreSQL Backup
 
 Explore PostgreSQL backup and WAL archiving using
 EDB CloudNativePG and MinIO object storage.
@@ -100,7 +100,7 @@ Note: MinIO is shared between workshop participants.
   ui_pause
 
   ui_success "PostgreSQL backup scenario completed."
-  ui_info "Next scenario: 05_restore.sh"
+  ui_info "Next scenario: 06_restore.sh"
 }
 
 main() {

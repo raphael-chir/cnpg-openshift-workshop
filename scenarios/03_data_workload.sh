@@ -94,7 +94,7 @@ play() {
   ui_pause
 
   ui_success "Dataset initialized, workload completed and data reduced."
-  ui_info "Next scenario: 04_backup_restore.sh"
+  ui_info "Next scenario: 04_cluster_administration.sh"
 }
 
 main() {

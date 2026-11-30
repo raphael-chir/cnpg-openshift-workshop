@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# CNPG OpenShift Workshop - Scenario 09
+# CNPG OpenShift Workshop - Scenario 06
 # PostgreSQL 18 Backup Restore
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
@@ -17,7 +17,7 @@ RESTORE_MANIFEST="${REPO_ROOT}/scenarios/manifests/cluster-restore.yaml"
 
 show_instruct() {
   ui_note "
-# 09 / PostgreSQL Backup Restore
+# 06 / PostgreSQL Backup Restore
 
 Restore PostgreSQL 18 from MinIO using native Barman Object Store.
 
@@ -82,7 +82,7 @@ play() {
   ui_pause
 
   ui_success "PostgreSQL restore scenario completed."
-  ui_info "Next scenario: 10"
+  ui_info "Next scenario: 07_high_availability.sh"
 }
 
 main() {

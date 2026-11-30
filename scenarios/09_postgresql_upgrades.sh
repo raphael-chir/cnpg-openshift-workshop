@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# CNPG OpenShift Workshop - Scenario 07
+# CNPG OpenShift Workshop - Scenario 09
 # PostgreSQL Minor & Major Upgrades
 # -----------------------------------------------------------------------------
 
@@ -20,7 +20,7 @@ MAJOR_IMAGE="docker.enterprisedb.com/k8s/postgresql:18"
 
 show_instruct() {
   ui_note "
-# 07 / PostgreSQL Upgrades
+# 09 / PostgreSQL Upgrades
 
 Upgrade PostgreSQL using EDB CloudNativePG.
 
@@ -78,7 +78,7 @@ play() {
   ui_pause
 
   ui_success "PostgreSQL upgrade scenario completed."
-  ui_info "Next scenario: 08"
+  ui_info "Next scenario: 10_foot_cup_sim.sh"
 }
 
 main() {

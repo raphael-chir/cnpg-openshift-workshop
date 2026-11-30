@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# CNPG OpenShift Workshop - Scenario 05
+# CNPG OpenShift Workshop - Scenario 07
 # High availability: fencing and switchover
 # -----------------------------------------------------------------------------
 
@@ -17,7 +17,7 @@ CLUSTER_NAME="pg-${USER_NAME}"
 
 show_instruct() {
   ui_note "
-# 05 / High Availability
+# 07 / High Availability
 
 ## Objectives
 - Fence a replica without deleting its Pod
@@ -71,7 +71,7 @@ play() {
   ui_pause
 
   ui_success "High availability scenario completed."
-  ui_info "Next scenario: 06_failover.sh"
+  ui_info "Next scenario: 08_failover.sh"
 }
 
 main() {
