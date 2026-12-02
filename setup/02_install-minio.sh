@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# setup/install-minio.sh
+# setup/02_install-minio.sh
 # Install or reconcile MinIO (Helm chart 5.4.0) with the "cnpg" bucket.
 # Prerequisites: oc logged in as cluster-admin, helm, a default StorageClass.
 # Optional env: MINIO_ROOT_USER, MINIO_ROOT_PASSWORD (used only when set).
-# Usage: ./setup/install-minio.sh
+# Usage: ./setup/02_install-minio.sh
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 

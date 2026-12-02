@@ -1,8 +1,19 @@
+[![Generic badge](https://img.shields.io/badge/Version-1.0.0--rc.1-blue.svg)](https://shields.io/)
+[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://GitHub.com/Naereen/StrapDown.js/graphs/commit-activity)
+![Maintainer](https://img.shields.io/badge/maintainer-raphael.chir@enterprisedb.com-blue)
+
 # PostgreSQL on OpenShift — Hands-on Workshop
 
 Deploy, operate, protect, and upgrade PostgreSQL on OpenShift using the **EDB CloudNativePG operator**.
 
 This workshop is guided and hands-on. You will work in your own OpenShift namespace, using a terminal in **OpenShift Dev Spaces**. No previous operator experience is required, but basic `oc` and PostgreSQL knowledge helps.
+
+> **Preparing the environment (EDB and Red Hat engineers)?** See the [administrator setup guide](setup/README.md).
+
+<p align="center">
+  <img src="docs/image-openshift.png" width="48%" />
+  <img src="docs/image-devspace.png" width="48%" />
+</p>
 
 ## What you will do
 
@@ -66,51 +77,11 @@ The restore lab creates a **separate** cluster: the original PostgreSQL cluster 
 
 ## Bonus — Run it at home with OpenShift Local (CRC)
 
-You can reproduce the workshop on your own machine, provided you have access to the required EDB images and operator.
+You can reproduce the workshop on your own machine with OpenShift Local (`crc`), provided you have an EDB subscription or trial entitlement for the operator and PostgreSQL images.
 
-**Prerequisites**
+CRC does not provide the instructor environment (operator, MinIO, participant projects). Follow the CRC instructions in the [administrator setup guide](setup/README.md), then run the scenarios in the same order as the table above.
 
-- A computer capable of running OpenShift Local, with sufficient CPU, RAM, and disk space.
-- OpenShift Local (`crc`) and the `oc` CLI.
-- An EDB subscription or trial entitlement for the operator and PostgreSQL images.
-- A compatible S3 endpoint such as MinIO for backup/restore.
-
-**1. Start OpenShift Local**
-
-Install a compatible OpenShift Local release following the [official documentation](https://developers.redhat.com/products/openshift-local/overview), then start your cluster:
-
-```bash
-crc setup
-crc start
-
-eval "$(crc oc-env)"
-crc console --credentials
-```
-
-> Use the API URL and credentials displayed by `crc console --credentials` to log in with `oc login`. `crc` versions and supported OpenShift releases vary.
-
-**2. Prepare the workshop services**
-
-The instructor-provided environment is **not** created automatically by CRC. Before running the labs, you must provision:
-
-1. The EDB operator and image pull credentials.
-2. MinIO (or another S3-compatible object store) and the `cnpg` bucket.
-3. A namespace for the labs and the `minio-creds` Secret.
-4. The workshop repository and any required CLI extensions, including `oc cnp`.
-
-The workshop manifests expect the MinIO endpoint:
-
-```text
-http://minio.minio-system.svc.cluster.local:9000
-```
-
-If your local service has a different name or namespace, adjust the manifests accordingly. Use unique object-store paths when repeating the labs.
-
-**3. Run the labs**
-
-Clone the workshop repository, adapt the namespace and configuration to your local environment, and run the scenarios in the same order as the table above.
-
-> **Important:** The local CRC setup is an optional self-guided exercise, not a one-command installation. Operator installation, MinIO provisioning, and Dev Spaces setup are separate prerequisites. Your local environment may need more resources than the classroom setup.
+> **Note:** CRC is meant for small-scale, self-guided use. Your local environment may need more resources than the classroom setup.
 
 ## Useful commands
 

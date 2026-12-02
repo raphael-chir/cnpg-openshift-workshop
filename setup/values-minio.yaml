@@ -1,6 +1,6 @@
 # Helm values for the MinIO Community Server chart (minio/minio 5.4.0).
 # Same configuration for OpenShift Local (CRC) and standard OpenShift.
-# Root credentials are NOT set here: they live in the Secret below, managed by install-minio.sh.
+# Root credentials are NOT set here: they live in the Secret below, managed by 02_install-minio.sh.
 
 # Multi-arch images (amd64 and arm64).
 image:
@@ -13,7 +13,7 @@ mcImage:
 mode: standalone
 replicas: 1
 
-# Secret with keys rootUser and rootPassword (created by install-minio.sh).
+# Secret with keys rootUser and rootPassword (created by 02_install-minio.sh).
 existingSecret: minio-root-credentials
 
 persistence:

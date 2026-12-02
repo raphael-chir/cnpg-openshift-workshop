@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# setup/prereq.sh
+# setup/00_check-prereqs.sh
 # Read-only prerequisite checker for the EDB CNPG OpenShift workshop: nothing is installed or modified.
 # Prerequisites: oc, helm, cluster-admin access. With --crc: crc (OpenShift Local).
-# Usage: ./setup/prereq.sh admin [--crc]
+# Usage: ./setup/00_check-prereqs.sh admin [--crc]
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 

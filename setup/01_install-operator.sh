@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# setup/install-operator.sh
+# setup/01_install-operator.sh
 # Install or reconcile the EDB CloudNativePG Operator through OLM.
 # Prerequisites: oc logged in as cluster-admin; EDB_SUBSCRIPTION_TOKEN (exported, or in .env at the repository
 #   root) unless the pull secret already exists.
-# Usage: ./setup/install-operator.sh
+# Usage: ./setup/01_install-operator.sh
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 

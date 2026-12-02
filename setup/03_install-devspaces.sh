@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# setup/install-devspaces.sh
+# setup/03_install-devspaces.sh
 # Install or reconcile Red Hat OpenShift Dev Spaces through OLM (any OpenShift cluster).
 # Prerequisites: oc logged in as cluster-admin.
 # Never overwrites or deletes existing OperatorGroups, Subscriptions or CheClusters.
-# Usage: ./setup/install-devspaces.sh
+# Usage: ./setup/03_install-devspaces.sh
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 

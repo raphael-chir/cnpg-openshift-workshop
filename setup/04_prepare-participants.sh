@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# setup/prepare-participant.sh
+# setup/04_prepare-participants.sh
 # Provision workshop participants: HTPasswd users (password = user name), one project each,
 # and the namespace-scoped admin role. Lab use only: predictable credentials are intentional
 # (isolated, temporary training cluster).
 # Prerequisites: oc logged in as cluster-admin, htpasswd, an HTPasswd identity provider using the secret below.
-# Usage: ./setup/prepare-participant.sh [--count N] [--prefix NAME] [--project-prefix NAME]
+# Usage: ./setup/04_prepare-participants.sh [--count N] [--prefix NAME] [--project-prefix NAME]
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 
