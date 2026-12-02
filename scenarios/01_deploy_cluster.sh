@@ -10,10 +10,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 source "${REPO_ROOT}/lib/ui.sh"
+source "${REPO_ROOT}/setup/workshop.env"
 
 # Participant environment
 USER_NAME="$(oc whoami)"
-NAMESPACE="workshop-${USER_NAME}"
+NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
 CLUSTER_NAME="pg-${USER_NAME}"
 
 # Initialize participant manifests

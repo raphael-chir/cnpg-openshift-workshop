@@ -1,5 +1,5 @@
 # Foot Cup Sim, user interfaces: Swagger UI (API documentation) and the React UI (the simulator).
-# Rendered by setup/init-workshop.sh with envsubst: only ${CLUSTER_NAME} and ${NAMESPACE} are substituted.
+# Rendered by setup/init-workshop.sh with envsubst: only ${USER_NAME} and ${NAMESPACE} are substituted.
 # Not here: the Routes, created with "oc create route", and the public URLs. The browser calls PostgREST directly, so both
 # Deployments receive the PostgREST Route URL after deployment with "oc set env":
 #   worldcup-swagger: URL (the OpenAPI document that Swagger UI loads)

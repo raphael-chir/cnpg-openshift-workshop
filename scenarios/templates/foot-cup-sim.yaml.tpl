@@ -1,5 +1,5 @@
 # Foot Cup Sim, application: PostgREST, the REST API generated from the PostgreSQL schema.
-# Rendered by setup/init-workshop.sh with envsubst: only ${CLUSTER_NAME} and ${NAMESPACE} are substituted.
+# Rendered by setup/init-workshop.sh with envsubst: only ${USER_NAME} and ${NAMESPACE} are substituted.
 # Not here: the Route, created with "oc create route" (its URL is discovered from OpenShift).
 #
 apiVersion: apps/v1
@@ -32,7 +32,7 @@ spec:
             - name: PGRST_DB_URI
               valueFrom:
                 secretKeyRef:
-                  name: ${CLUSTER_NAME}-app
+                  name: pg-${USER_NAME}-app
                   key: uri
             - name: PGRST_DB_SCHEMAS
               value: public

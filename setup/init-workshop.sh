@@ -2,7 +2,7 @@
 # -----------------------------------------------------------------------------
 # setup/init-workshop.sh
 # Generate all participant manifests from scenarios/templates/*.yaml.tpl.
-# Existing manifests are preserved unless --force is specified.
+# Manifests are always regenerated (deterministic, gitignored).
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 
@@ -23,8 +23,7 @@ resolve_target() {
     || die "user '${USER_NAME}' does not match ${USER_PREFIX}NN"
 
   NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
-  CLUSTER_NAME="${CLUSTER_PREFIX}-${USER_NAME}"
-  export NAMESPACE CLUSTER_NAME
+  export USER_NAME NAMESPACE
 
   oc get project "${NAMESPACE}" >/dev/null 2>&1 \
     || die "project ${NAMESPACE} not found or not accessible"
@@ -35,7 +34,7 @@ resolve_target() {
 
 generate_manifests() {
   local template output name tmp
-  local generated=0 skipped=0
+  local generated=0
 
   mkdir -p "${OUTPUT_DIR}" || die "cannot create ${OUTPUT_DIR}"
 
@@ -45,19 +44,10 @@ generate_manifests() {
     name="$(basename "${template}" .yaml.tpl)"
     output="${OUTPUT_DIR}/${name}.yaml"
 
-    if [[ -e "${output}" && "${FORCE}" -ne 1 ]]; then
-      grep -Eq "^[[:space:]]*namespace:[[:space:]]*${NAMESPACE}[[:space:]]*$" "${output}" \
-        || die "existing manifest ${output} does not target ${NAMESPACE}: use --force"
-
-      log_info "Manifest already exists: ${output}"
-      skipped=$((skipped + 1))
-      continue
-    fi
-
     tmp="$(mktemp "${OUTPUT_DIR}/.${name}.XXXXXX")" \
       || die "cannot create temporary manifest"
 
-    envsubst '${CLUSTER_NAME} ${NAMESPACE}' < "${template}" > "${tmp}" \
+    envsubst '${USER_NAME} ${NAMESPACE}' < "${template}" > "${tmp}" \
       || { rm -f "${tmp}"; die "failed to generate ${output}"; }
 
     [[ -s "${tmp}" ]] \
@@ -70,20 +60,14 @@ generate_manifests() {
     generated=$((generated + 1))
   done
 
-  [[ $((generated + skipped)) -gt 0 ]] \
+  [[ ${generated} -gt 0 ]] \
     || die "no *.yaml.tpl templates found in ${TEMPLATE_DIR}"
 
-  log_success "Manifests: ${generated} generated, ${skipped} preserved"
+  log_success "Manifests: ${generated} generated"
 }
 
 main() {
-  FORCE=0
-
-  case "$#:${1:-}" in
-    0:) ;;
-    1:--force) FORCE=1 ;;
-    *) echo "Usage: $(basename "$0") [--force]" >&2; exit 2 ;;
-  esac
+  [[ $# -eq 0 ]] || { echo "Usage: $(basename "$0")" >&2; exit 2; }
 
   have oc || die "oc not found in PATH"
   have envsubst || die "envsubst not found (package gettext)"

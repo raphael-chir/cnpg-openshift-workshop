@@ -1,8 +1,8 @@
 apiVersion: postgresql.k8s.enterprisedb.io/v1
 kind: Cluster
 metadata:
-  name: pg-user02-restore
-  namespace: workshop-user02
+  name: pg-${USER_NAME}-restore
+  namespace: ${NAMESPACE}
 
 spec:
   imageName: docker.enterprisedb.com/k8s/postgresql:17.6
@@ -34,14 +34,14 @@ spec:
 
   bootstrap:
     recovery:
-      source: pg-user02
+      source: pg-${USER_NAME}
 
   externalClusters:
-    - name: pg-user02
+    - name: pg-${USER_NAME}
       barmanObjectStore:
         destinationPath: "s3://cnpg/"
         endpointURL: "http://minio.minio-system.svc.cluster.local:9000"
-        serverName: pg-user02
+        serverName: pg-${USER_NAME}
         s3Credentials:
           accessKeyId:
             name: minio-creds

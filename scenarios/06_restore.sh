@@ -15,6 +15,9 @@ CLUSTER_NAME="pg-${USER_NAME}"
 RESTORE_CLUSTER="${CLUSTER_NAME}-restore"
 RESTORE_MANIFEST="${REPO_ROOT}/scenarios/manifests/cluster-restore.yaml"
 
+# Initialize participant manifests
+"${REPO_ROOT}/setup/init-workshop.sh"
+
 show_instruct() {
   ui_note "
 # 06 / PostgreSQL Backup Restore

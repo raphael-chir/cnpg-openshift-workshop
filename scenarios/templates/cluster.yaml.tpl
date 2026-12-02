@@ -1,7 +1,7 @@
 apiVersion: postgresql.k8s.enterprisedb.io/v1
 kind: Cluster
 metadata:
-  name: ${CLUSTER_NAME}
+  name: pg-${USER_NAME}
   namespace: ${NAMESPACE}
 spec:
   imageName: docker.enterprisedb.com/k8s/postgresql:17.6
