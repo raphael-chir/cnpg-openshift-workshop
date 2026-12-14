@@ -65,7 +65,7 @@ play() {
   ui_pause
 
   ui_info "Create credentials for MinIO object storage"
-  ui_command "oc create secret generic minio-creds --from-literal=ACCESS_KEY_ID=admin --from-literal=ACCESS_SECRET_KEY=password --dry-run=client -o yaml | oc apply -f -"
+  ui_command "oc create secret generic minio-creds --from-literal=ACCESS_KEY_ID=GKeb9356f0efb58b56ac4c7201 --from-literal=ACCESS_SECRET_KEY=17da42c2e3bd942a3f9a37ac631c21d8734f35e11aea886d943b9e033ade5367 --dry-run=client -o yaml | oc apply -f -"
   ui_pause
 
   ui_info "Explore the PostgreSQL cluster manifest"

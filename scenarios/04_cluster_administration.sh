@@ -36,12 +36,12 @@ play() {
   ui_pause
 
   ui_info "Scale down PostgreSQL to 2 instances"
-  ui_command "oc scale cluster ${CLUSTER_NAME} --replicas=2"
+  ui_command "oc scale clusters.postgresql.k8s.enterprisedb.io ${CLUSTER_NAME} --replicas=2"
   ui_pause
   ui_watch "oc get pods -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME} -L k8s.enterprisedb.io/instanceRole"
 
   ui_info "Scale up PostgreSQL to 3 instances"
-  ui_command "oc scale cluster ${CLUSTER_NAME} --replicas=3"
+  ui_command "oc scale clusters.postgresql.k8s.enterprisedb.io ${CLUSTER_NAME} --replicas=3"
   ui_pause
   ui_watch "oc get pods -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME} -L k8s.enterprisedb.io/instanceRole"
 

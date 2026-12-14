@@ -49,7 +49,7 @@ a World Cup simulator whose business logic lives in PostgreSQL.
 ui_pause
 
 ui_info "Inspect the existing PostgreSQL cluster"
-ui_command "oc get cluster ${CLUSTER_NAME}"
+ui_command "oc get clusters.postgresql.k8s.enterprisedb.io ${CLUSTER_NAME}"
 ui_pause
 
 ui_info "Remove the previous database restoration Job"

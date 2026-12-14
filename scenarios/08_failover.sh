@@ -34,7 +34,7 @@ A replica becomes the new primary and the cluster recovers.
 
 play() {
   local primary
-  primary=$(oc get cluster "${CLUSTER_NAME}" -o jsonpath='{.status.currentPrimary}')
+  primary=$(oc get clusters.postgresql.k8s.enterprisedb.io "${CLUSTER_NAME}" -o jsonpath='{.status.currentPrimary}')
   [[ -n "$primary" ]] || { ui_error "No primary found"; return 1; }
 
   ui_info "Identify the current PostgreSQL primary"
@@ -58,7 +58,7 @@ play() {
 
   ui_info "Verify the new PostgreSQL primary"
   local new_primary
-  new_primary=$(oc get cluster "${CLUSTER_NAME}" -o jsonpath='{.status.currentPrimary}')
+  new_primary=$(oc get clusters.postgresql.k8s.enterprisedb.io "${CLUSTER_NAME}" -o jsonpath='{.status.currentPrimary}')
 
   if [[ -n "$new_primary" && "$new_primary" != "$primary" ]]; then
     ui_success "Automatic failover completed: ${primary} -> ${new_primary}"

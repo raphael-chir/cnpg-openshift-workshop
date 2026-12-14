@@ -51,7 +51,7 @@ play() {
   ui_pause
 
   ui_info "Explore PostgreSQL backup configuration"
-  ui_command "oc get cluster ${CLUSTER_NAME} -o json | jq '.spec.backup'"
+  ui_command "oc get clusters.postgresql.k8s.enterprisedb.io ${CLUSTER_NAME} -o json | jq '.spec.backup'"
   ui_pause
 
   ui_info "Inspect PostgreSQL backup and WAL archiving status"
@@ -59,11 +59,11 @@ play() {
   ui_pause
 
   ui_info "Explore existing PostgreSQL backups"
-  ui_command "oc get backups"
+  ui_command "oc get backups.postgresql.k8s.enterprisedb.io"
   ui_pause
 
   ui_info "Remove previous workshop backup if present"
-  ui_command "oc delete backup ${BACKUP_NAME} --ignore-not-found"
+  ui_command "oc delete backup.postgresql.k8s.enterprisedb.io ${BACKUP_NAME} --ignore-not-found"
   ui_pause
 
   ui_info "Trigger an on-demand PostgreSQL backup"
@@ -71,19 +71,19 @@ play() {
   ui_pause
 
   ui_info "Monitor PostgreSQL backup execution"
-  ui_watch "oc get backup ${BACKUP_NAME}"
+  ui_watch "oc get backup.postgresql.k8s.enterprisedb.io ${BACKUP_NAME}"
   ui_pause
 
   ui_info "Inspect PostgreSQL backup details"
-  ui_command "oc describe backup ${BACKUP_NAME}"
+  ui_command "oc describe backup.postgresql.k8s.enterprisedb.io ${BACKUP_NAME}"
   ui_pause
 
   ui_info "Verify PostgreSQL backup completion"
-  ui_command "oc get backup ${BACKUP_NAME} -o jsonpath='{.status.phase}{\"\\n\"}'"
+  ui_command "oc get backup.postgresql.k8s.enterprisedb.io ${BACKUP_NAME} -o jsonpath='{.status.phase}{\"\\n\"}'"
   ui_pause
 
   ui_info "Explore PostgreSQL backup history"
-  ui_command "oc get backups -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME}"
+  ui_command "oc get backups.postgresql.k8s.enterprisedb.io -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME}"
   ui_pause
 
   ui_info "Explore backup storage in MinIO"

@@ -48,7 +48,7 @@ play() {
   ui_pause
 
   ui_info "Minor upgrade: PostgreSQL 17 to 17.7"
-  ui_command "oc patch cluster ${CLUSTER_NAME} --type merge -p '{\"spec\":{\"imageName\":\"${MINOR_IMAGE}\"}}'"
+  ui_command "oc patch clusters.postgresql.k8s.enterprisedb.io ${CLUSTER_NAME} --type merge -p '{\"spec\":{\"imageName\":\"${MINOR_IMAGE}\"}}'"
   ui_pause
 
   ui_info "Observe PostgreSQL rolling update"
@@ -63,7 +63,7 @@ play() {
   ui_confirm "Upgrade PostgreSQL 17 to 18 in place?" || return 0
 
   ui_info "Major upgrade: PostgreSQL 17 to 18"
-  ui_command "oc patch cluster ${CLUSTER_NAME} --type merge -p '{\"spec\":{\"imageName\":\"${MAJOR_IMAGE}\"}}'"
+  ui_command "oc patch clusters.postgresql.k8s.enterprisedb.io ${CLUSTER_NAME} --type merge -p '{\"spec\":{\"imageName\":\"${MAJOR_IMAGE}\"}}'"
   ui_pause
 
   ui_info "Observe PostgreSQL upgrade and recovery"

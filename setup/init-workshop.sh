@@ -19,7 +19,7 @@ OUTPUT_DIR="${REPO_ROOT}/scenarios/manifests"
 resolve_target() {
   USER_NAME="$(oc whoami 2>/dev/null)" || die "cannot read current user (run 'oc login' first)"
 
-  [[ "${USER_NAME}" =~ ^${USER_PREFIX}[0-9]{2}$ ]] \
+  [[ "${USER_NAME}" =~ ^${USER_PREFIX}[0-9]$ ]] \
     || die "user '${USER_NAME}' does not match ${USER_PREFIX}NN"
 
   NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"

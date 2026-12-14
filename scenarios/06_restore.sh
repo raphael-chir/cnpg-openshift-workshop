@@ -16,7 +16,7 @@ RESTORE_CLUSTER="${CLUSTER_NAME}-restore"
 RESTORE_MANIFEST="${REPO_ROOT}/scenarios/manifests/cluster-restore.yaml"
 
 # Initialize participant manifests
-"${REPO_ROOT}/setup/init-workshop.sh"
+# "${REPO_ROOT}/setup/init-workshop.sh"
 
 show_instruct() {
   ui_note "
@@ -43,7 +43,7 @@ A new PostgreSQL cluster is running with restored data.
 
 play() {
   ui_info "Verify available backups"
-  ui_command "oc get backups -o wide"
+  ui_command "oc get backups.postgresql.k8s.enterprisedb.io -o wide"
   ui_pause
 
   ui_info "Verify MinIO credentials"
@@ -72,7 +72,7 @@ play() {
   ui_pause
 
   ui_info "Verify recovery cluster resource"
-  ui_command "oc get cluster ${RESTORE_CLUSTER}"
+  ui_command "oc get clusters.postgresql.k8s.enterprisedb.io ${RESTORE_CLUSTER}"
   ui_pause
 
   ui_info "Observe recovery objects"
