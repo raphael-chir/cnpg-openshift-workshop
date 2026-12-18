@@ -1,6 +1,6 @@
-# Local secrets (copy from .env.example)
-.env
+# Administrator secrets (template: conf/.env.example)
+/conf/.env
 
-# Manifests generated from scenarios/templates/ by setup/init-workshop.sh
+# Manifests generated from scenarios/templates/ by lib/init-workshop.sh
 /scenarios/manifests/*
 !/scenarios/manifests/.gitkeep

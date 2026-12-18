@@ -19,7 +19,7 @@ MANIFEST="${REPO_ROOT}/scenarios/manifests/foot-cup-sim.yaml"
 UI_MANIFEST="${REPO_ROOT}/scenarios/manifests/foot-cup-sim-ui.yaml"
 
 # Initialize participant manifests
-"${REPO_ROOT}/setup/init-workshop.sh"
+"${REPO_ROOT}/lib/init-workshop.sh"
 
 clear
 ui_note "

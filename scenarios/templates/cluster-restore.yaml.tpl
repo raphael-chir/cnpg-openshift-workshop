@@ -39,13 +39,16 @@ spec:
   externalClusters:
     - name: pg-${USER_NAME}
       barmanObjectStore:
-        destinationPath: "s3://cnpg/"
-        endpointURL: "http://minio.minio-system.svc.cluster.local:9000"
+        destinationPath: "s3://${S3_BUCKET}/"
+        endpointURL: "${S3_ENDPOINT}"
         serverName: pg-${USER_NAME}
         s3Credentials:
           accessKeyId:
-            name: minio-creds
+            name: s3-creds
             key: ACCESS_KEY_ID
           secretAccessKey:
-            name: minio-creds
+            name: s3-creds
             key: ACCESS_SECRET_KEY
+          region:
+            name: s3-creds
+            key: REGION

@@ -10,7 +10,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 source "${REPO_ROOT}/lib/ui.sh"
-source "${REPO_ROOT}/setup/workshop.env"
+source "${REPO_ROOT}/lib/logger.sh"
+source "${REPO_ROOT}/lib/common.sh"
+
+require_conf workshop.env PROJECT_PREFIX S3_BUCKET S3_ENDPOINT
 
 USER_NAME="$(oc whoami)"
 NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
@@ -22,7 +25,7 @@ show_instruct() {
 # 05 / PostgreSQL Backup
 
 Explore PostgreSQL backup and WAL archiving using
-EDB CloudNativePG and MinIO object storage.
+EDB CloudNativePG and S3 object storage.
 
 ## What you will learn
 - Understand PostgreSQL backup configuration
@@ -30,15 +33,15 @@ EDB CloudNativePG and MinIO object storage.
 - Trigger an on-demand backup
 - Monitor backup execution
 - Explore Kubernetes Backup resources
-- Verify backup storage in MinIO
+- Verify backup storage in S3
 
 ## Prerequisites
 - Scenario 01, 02 and 03 completed
 - PostgreSQL cluster running
-- MinIO object storage available
+- S3 object storage available
 
 ## Expected outcome
-A completed PostgreSQL backup stored in MinIO,
+A completed PostgreSQL backup stored in S3 object storage,
 ready for the restore scenario.
 "
   ui_pause
@@ -86,17 +89,16 @@ play() {
   ui_command "oc get backups.postgresql.k8s.enterprisedb.io -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME}"
   ui_pause
 
-  ui_info "Explore backup storage in MinIO"
+  ui_info "Explore backup storage in S3"
   ui_note "
-MinIO Console:
+Endpoint: ${S3_ENDPOINT}
 
-https://minio-console-minio-system.apps-crc.testing
+Bucket: ${S3_BUCKET}
 
-Bucket: cnpg
+Use your instructor's object storage console (or any S3 client) to explore
+the backup objects created for your PostgreSQL cluster.
 
-Explore the backup objects created for your PostgreSQL cluster.
-
-Note: MinIO is shared between workshop participants.
+Note: the bucket is shared between workshop participants.
 "
   ui_pause
 

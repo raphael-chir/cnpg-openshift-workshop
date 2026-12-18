@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
 # setup/03_install-devspaces.sh
-# Install or reconcile Red Hat OpenShift Dev Spaces through OLM (any OpenShift cluster).
+# Install or reconcile Red Hat OpenShift Dev Spaces through OLM (optional on CRC).
 # Prerequisites: oc logged in as cluster-admin.
 # Never overwrites or deletes existing OperatorGroups, Subscriptions or CheClusters.
 # Usage: ./setup/03_install-devspaces.sh
@@ -30,7 +30,7 @@ usage() {
 Usage: $(basename "$0")
 
 Installs Red Hat OpenShift Dev Spaces on the cluster oc is currently logged in to
-(any OpenShift cluster, cluster-admin required). Existing resources are never overwritten.
+(OpenShift Local, cluster-admin required). Existing resources are never overwritten.
 USAGE
 }
 

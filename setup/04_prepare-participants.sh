@@ -5,7 +5,8 @@
 # and the namespace-scoped admin role. Lab use only: predictable credentials are intentional
 # (isolated, temporary training cluster).
 # Prerequisites: oc logged in as cluster-admin, htpasswd, an HTPasswd identity provider using the secret below.
-# Usage: ./setup/04_prepare-participants.sh [--count N] [--prefix NAME] [--project-prefix NAME]
+# Configuration (conf/workshop.env): USER_PREFIX, PROJECT_PREFIX. Independent of the object storage configuration.
+# Usage: ./setup/04_prepare-participants.sh --count N
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 
@@ -15,24 +16,24 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${REPO_ROOT}/lib/logger.sh"
 # shellcheck source=../lib/common.sh
 source "${REPO_ROOT}/lib/common.sh"
-# shellcheck source=workshop.env
-source "${SCRIPT_DIR}/workshop.env"
 
 AUTH_NS="openshift-config"
 AUTH_SECRET="htpass-secret"
 AUTH_KEY="htpasswd"
 CLUSTER_OPS_ROLE="workshop-cluster-ops"
 
+COUNT=""   # --count N (required)
 USERS=()
 PROJECTS=()
 
 usage() {
   cat <<USAGE
-Usage: $(basename "$0") [--count N] [--prefix NAME] [--project-prefix NAME]
+Usage: $(basename "$0") --count N
 
-  --count N               number of participants, 1-99 (default: ${PARTICIPANT_COUNT})
-  --prefix NAME           user name prefix (default: ${USER_PREFIX}): ${USER_PREFIX}01, ${USER_PREFIX}02, ...
-  --project-prefix NAME   project name prefix (default: ${PROJECT_PREFIX}): ${PROJECT_PREFIX}-${USER_PREFIX}01, ...
+  --count N   number of participants, 1-99 (required)
+
+Users and projects are named from USER_PREFIX and PROJECT_PREFIX (conf/workshop.env):
+<USER_PREFIX>01, ... and <PROJECT_PREFIX>-<USER_PREFIX>01, ...
 
 Adds the users to the HTPasswd secret ${AUTH_NS}/${AUTH_SECRET} (password = user name; existing users and
 passwords are kept), creates one project per participant and grants the namespace-scoped admin role.
@@ -44,14 +45,14 @@ parse_args() {
   local name
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --count)          [[ $# -ge 2 ]] || { usage >&2; exit 2; }; PARTICIPANT_COUNT="$2"; shift 2 ;;
-      --prefix)         [[ $# -ge 2 ]] || { usage >&2; exit 2; }; USER_PREFIX="$2"; shift 2 ;;
-      --project-prefix) [[ $# -ge 2 ]] || { usage >&2; exit 2; }; PROJECT_PREFIX="$2"; shift 2 ;;
+      --count)          [[ $# -ge 2 ]] || { usage >&2; exit 2; }; COUNT="$2"; shift 2 ;;
       -h|--help)        usage; exit 0 ;;
       *)                usage >&2; exit 2 ;;
     esac
   done
-  [[ "${PARTICIPANT_COUNT}" =~ ^[0-9]+$ ]] && [[ "${PARTICIPANT_COUNT}" -ge 1 && "${PARTICIPANT_COUNT}" -le 99 ]] \
+  require_conf workshop.env USER_PREFIX PROJECT_PREFIX
+  [[ -n "${COUNT}" ]] || { log_error "--count is required"; usage >&2; exit 2; }
+  [[ "${COUNT}" =~ ^[0-9]+$ ]] && [[ "${COUNT}" -ge 1 && "${COUNT}" -le 99 ]] \
     || { log_error "--count must be a number between 1 and 99"; usage >&2; exit 2; }
   for name in "${USER_PREFIX}" "${PROJECT_PREFIX}"; do
     [[ "${name}" =~ ^[a-z][a-z0-9-]*$ ]] \
@@ -88,9 +89,9 @@ print_plan() {
   local i
   log_section "OpenShift Workshop — Participant Provisioning"
   echo "Identity provider: ${IDP}"
-  echo "Participants:      ${PARTICIPANT_COUNT}"
+  echo "Participants:      ${COUNT}"
   printf '%-14s%-14s%s\n' "USER" "PASSWORD" "PROJECT"
-  for (( i = 0; i < PARTICIPANT_COUNT; i++ )); do
+  for (( i = 0; i < COUNT; i++ )); do
     printf '%-14s%-14s%s\n' "${USERS[$i]}" "${USERS[$i]}" "${PROJECTS[$i]}"
   done
 }
@@ -117,7 +118,7 @@ update_htpasswd() {
     die "an existing htpasswd entry would be altered; the secret was NOT updated"
   fi
   if cmp -s "${TMP}/htpasswd" "${TMP}/htpasswd.orig"; then
-    log_info "All ${PARTICIPANT_COUNT} users already exist in the secret: nothing to update"
+    log_info "All ${COUNT} users already exist in the secret: nothing to update"
   else
     # Documented OpenShift procedure. The file holds every existing user, so none is lost; the secret
     # content only travels through the pipe (never printed).
@@ -172,7 +173,7 @@ YAML
 # One project per participant, with the namespace-scoped admin role (never cluster-admin).
 create_projects() {
   local i user project
-  for (( i = 0; i < PARTICIPANT_COUNT; i++ )); do
+  for (( i = 0; i < COUNT; i++ )); do
     user="${USERS[$i]}"; project="${PROJECTS[$i]}"
     if oc get namespace "${project}" >/dev/null 2>&1; then
       log_info "Project ${project} exists"
@@ -192,7 +193,7 @@ verify_projects() {
   local i user project
   PROJECTS_OK=OK
   RBAC_OK=OK
-  for (( i = 0; i < PARTICIPANT_COUNT; i++ )); do
+  for (( i = 0; i < COUNT; i++ )); do
     user="${USERS[$i]}"; project="${PROJECTS[$i]}"
     if ! oc get namespace "${project}" >/dev/null 2>&1; then
       log_error "project ${project} not found"; PROJECTS_OK=FAILED; RBAC_OK=FAILED; continue
@@ -209,7 +210,7 @@ verify_projects() {
 main() {
   local i user
   parse_args "$@"
-  for (( i = 1; i <= PARTICIPANT_COUNT; i++ )); do
+  for (( i = 1; i <= COUNT; i++ )); do
     user="$(printf '%s%02d' "${USER_PREFIX}" "${i}")"
     USERS+=("${user}")
     PROJECTS+=("${PROJECT_PREFIX}-${user}")

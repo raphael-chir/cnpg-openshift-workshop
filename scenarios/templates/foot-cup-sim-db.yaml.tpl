@@ -1,6 +1,6 @@
 # Foot Cup Sim, database: the packaged dump (ConfigMap, copied unchanged from foot-cup-sim/packaging/k8s/db-dump-configmap.yaml)
 # and the Job that restores it into the existing "app" database.
-# Rendered by setup/init-workshop.sh with envsubst: only ${USER_NAME} and ${NAMESPACE} are substituted.
+# Rendered by lib/init-workshop.sh with envsubst: only ${USER_NAME}, ${NAMESPACE}, ${S3_BUCKET} and ${S3_ENDPOINT} are substituted.
 #
 # INTENTIONAL RESET: the Job deletes every object of schema public (pgbench tables included), then restores the dump, so each
 # run starts from the original tournament. It runs as the application role "app": it checks that this role owns schema public

@@ -2,8 +2,7 @@
 # -----------------------------------------------------------------------------
 # setup/01_install-operator.sh
 # Install or reconcile the EDB CloudNativePG Operator through OLM.
-# Prerequisites: oc logged in as cluster-admin; EDB_SUBSCRIPTION_TOKEN (exported, or in .env at the repository
-#   root) unless the pull secret already exists.
+# Prerequisites: oc logged in as cluster-admin; EDB_SUBSCRIPTION_TOKEN (exported, or in conf/.env) unless the pull secret already exists.
 # Usage: ./setup/01_install-operator.sh
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
@@ -29,9 +28,9 @@ usage() {
   cat <<USAGE
 Usage: $(basename "$0")
 
-Installs on the cluster oc is currently logged in to (any OpenShift cluster, cluster-admin required).
+Installs on the cluster oc is currently logged in to (OpenShift Local, cluster-admin required).
 
-Token: EDB_SUBSCRIPTION_TOKEN, exported or set in .env (see .env.example).
+Token: EDB_SUBSCRIPTION_TOKEN, exported or set in conf/.env (see conf/.env.example).
 An existing ${PULL_SECRET} is reused when no token is provided.
 USAGE
 }
@@ -43,31 +42,17 @@ preflight() {
   require_cluster_admin
 }
 
-# Load EDB_SUBSCRIPTION_TOKEN from .env without executing it; an exported value wins.
-load_token() {
-  [[ -n "${EDB_SUBSCRIPTION_TOKEN:-}" ]] && return 0
-  local envfile="${REPO_ROOT}/.env" line=""
-  if [[ -f "${envfile}" ]]; then
-    line="$(grep -E '^[[:space:]]*(export[[:space:]]+)?EDB_SUBSCRIPTION_TOKEN=' "${envfile}" | tail -n1 || true)"
-    line="${line#*EDB_SUBSCRIPTION_TOKEN=}"
-    line="${line%$'\r'}"
-    line="${line#\"}"; line="${line%\"}"; line="${line#\'}"; line="${line%\'}"
-    EDB_SUBSCRIPTION_TOKEN="${line}"
-  fi
-  return 0
-}
-
 secret_exists() { oc -n "${OPERATOR_NS}" get secret "${PULL_SECRET}" >/dev/null 2>&1; }
 
 # Create or update the pull secret. The token only travels through pipes (no argv, no file).
 ensure_pull_secret() {
   if [[ -z "${EDB_SUBSCRIPTION_TOKEN:-}" ]]; then
-    secret_exists || die "no EDB registry credentials: set EDB_SUBSCRIPTION_TOKEN (export it, or 'cp .env.example .env' and fill it) — secret ${PULL_SECRET} does not exist yet"
+    secret_exists || die "no EDB registry credentials: set EDB_SUBSCRIPTION_TOKEN (export it, or 'cp conf/.env.example conf/.env' and fill it) — secret ${PULL_SECRET} does not exist yet"
     log_success "EDB registry credentials (existing secret ${PULL_SECRET} reused)"
     return 0
   fi
   [[ "${EDB_SUBSCRIPTION_TOKEN}" =~ ^[A-Za-z0-9._~+/=-]+$ ]] \
-    || die "EDB_SUBSCRIPTION_TOKEN contains unexpected characters (check .env for stray quotes or spaces)"
+    || die "EDB_SUBSCRIPTION_TOKEN contains unexpected characters (check conf/.env for stray quotes or spaces)"
   local auth
   auth="$(printf '%s:%s' "${REGISTRY_USER}" "${EDB_SUBSCRIPTION_TOKEN}" | base64 | tr -d '\n')"
   printf '{"auths":{"%s":{"username":"%s","password":"%s","auth":"%s"}}}' \
@@ -148,7 +133,7 @@ main() {
   [[ $# -eq 0 ]] || { usage >&2; exit 2; }
 
   preflight
-  load_token
+  load_conf .env EDB_SUBSCRIPTION_TOKEN
   ensure_pull_secret
   check_catalog "${PACKAGE}" "${CATALOG}" "${CHANNEL}"
   check_conflicts

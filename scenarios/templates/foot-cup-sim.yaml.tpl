@@ -1,5 +1,5 @@
 # Foot Cup Sim, application: PostgREST, the REST API generated from the PostgreSQL schema.
-# Rendered by setup/init-workshop.sh with envsubst: only ${USER_NAME} and ${NAMESPACE} are substituted.
+# Rendered by lib/init-workshop.sh with envsubst: only ${USER_NAME}, ${NAMESPACE}, ${S3_BUCKET} and ${S3_ENDPOINT} are substituted.
 # Not here: the Route, created with "oc create route" (its URL is discovered from OpenShift).
 #
 apiVersion: apps/v1

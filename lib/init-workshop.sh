@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# setup/init-workshop.sh
-# Generate all participant manifests from scenarios/templates/*.yaml.tpl.
-# Manifests are always regenerated (deterministic, gitignored).
+# lib/init-workshop.sh
+# Generate all participant manifests from scenarios/templates/*.yaml.tpl into scenarios/manifests/.
+# Manifests are always regenerated (deterministic, gitignored). Reads conf/workshop.env only (never conf/.env).
+# The workshop namespace is <PROJECT_PREFIX>-<oc whoami>; the current OpenShift project is neither used nor changed.
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 
@@ -11,16 +12,14 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 source "${REPO_ROOT}/lib/logger.sh"
 source "${REPO_ROOT}/lib/common.sh"
-source "${SCRIPT_DIR}/workshop.env"
+
+require_conf workshop.env PROJECT_PREFIX S3_BUCKET S3_ENDPOINT
 
 TEMPLATE_DIR="${REPO_ROOT}/scenarios/templates"
 OUTPUT_DIR="${REPO_ROOT}/scenarios/manifests"
 
 resolve_target() {
   USER_NAME="$(oc whoami 2>/dev/null)" || die "cannot read current user (run 'oc login' first)"
-
-  [[ "${USER_NAME}" =~ ^${USER_PREFIX}[0-9]$ ]] \
-    || die "user '${USER_NAME}' does not match ${USER_PREFIX}NN"
 
   NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
   export USER_NAME NAMESPACE
@@ -47,7 +46,7 @@ generate_manifests() {
     tmp="$(mktemp "${OUTPUT_DIR}/.${name}.XXXXXX")" \
       || die "cannot create temporary manifest"
 
-    envsubst '${USER_NAME} ${NAMESPACE}' < "${template}" > "${tmp}" \
+    envsubst '${USER_NAME} ${NAMESPACE} ${S3_BUCKET} ${S3_ENDPOINT}' < "${template}" > "${tmp}" \
       || { rm -f "${tmp}"; die "failed to generate ${output}"; }
 
     [[ -s "${tmp}" ]] \

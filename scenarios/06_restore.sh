@@ -9,20 +9,28 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 source "${REPO_ROOT}/lib/ui.sh"
+source "${REPO_ROOT}/lib/logger.sh"
+source "${REPO_ROOT}/lib/common.sh"
+
+require_conf workshop.env PROJECT_PREFIX
 
 USER_NAME="$(oc whoami)"
+NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
 CLUSTER_NAME="pg-${USER_NAME}"
 RESTORE_CLUSTER="${CLUSTER_NAME}-restore"
 RESTORE_MANIFEST="${REPO_ROOT}/scenarios/manifests/cluster-restore.yaml"
 
 # Initialize participant manifests
-# "${REPO_ROOT}/setup/init-workshop.sh"
+# "${REPO_ROOT}/lib/init-workshop.sh"
+
+# The S3 credentials Secret is created by scenario 01
+require_s3_secret "${NAMESPACE}"
 
 show_instruct() {
   ui_note "
 # 06 / PostgreSQL Backup Restore
 
-Restore PostgreSQL from MinIO using native Barman Object Store.
+Restore PostgreSQL from S3 object storage using native Barman Object Store.
 
 ## Objectives
 - Verify the available backups
@@ -46,8 +54,8 @@ play() {
   ui_command "oc get backups.postgresql.k8s.enterprisedb.io -o wide"
   ui_pause
 
-  ui_info "Verify MinIO credentials"
-  ui_command "oc get secret minio-creds"
+  ui_info "Verify S3 credentials"
+  ui_command "oc get secret s3-creds"
   ui_pause
 
   ui_info "Review recovery manifest"

@@ -23,7 +23,7 @@ This workshop is guided and hands-on. You will work in your own OpenShift namesp
 | 02 | Explore the cluster | Inspect Pods, services, storage, and cluster status. |
 | 03 | Generate a workload | Connect to PostgreSQL, create data, and run queries. |
 | 04 | Administer PostgreSQL | Explore day-to-day configuration and operations. |
-| 05 | Back up | Create and inspect a backup stored in MinIO. |
+| 05 | Back up | Create and inspect a backup stored in S3 object storage. |
 | 06 | Restore | Recover the backup into a separate PostgreSQL cluster. |
 | 07 | High availability | Observe replication and availability behavior. |
 | 08 | Failover | Simulate a failure and inspect recovery. |
@@ -38,8 +38,8 @@ Your instructor provides an OpenShift environment with:
 
 - OpenShift Dev Spaces and access to your workspace.
 - The EDB PostgreSQL operator already installed.
-- A shared MinIO service for backups.
-- Your own namespace and the permissions needed for the labs.
+- A shared S3-compatible object storage service (bucket) for backups. Its provider does not matter to you: the labs are the same.
+- Your own namespace and the permissions needed for the labs. You do not need to create or copy any configuration file: scenario 01 sets up your object storage credentials.
 
 **Getting started**
 
@@ -60,7 +60,7 @@ Your instructor provides an OpenShift environment with:
 
 5. Follow the instructor's instructions to run the scenarios **in order**.
 
-> The workshop uses your assigned namespace. Do not create or delete namespaces, install operators, or change shared MinIO resources.
+> The workshop uses your assigned namespace. Do not create or delete namespaces, install operators, or change shared object storage resources.
 
 ## How the labs work
 
@@ -71,7 +71,7 @@ You will use:
 - `oc` to inspect OpenShift resources.
 - `oc cnp` to interact with PostgreSQL clusters.
 - SQL to examine and validate data.
-- MinIO as S3-compatible storage for backup and recovery.
+- S3-compatible object storage for backup and recovery.
 
 The restore lab creates a **separate** cluster: the original PostgreSQL cluster remains unchanged.
 
@@ -79,7 +79,7 @@ The restore lab creates a **separate** cluster: the original PostgreSQL cluster 
 
 You can reproduce the workshop on your own machine with OpenShift Local (`crc`), provided you have an EDB subscription or trial entitlement for the operator and PostgreSQL images.
 
-CRC does not provide the instructor environment (operator, MinIO, participant projects). Follow the CRC instructions in the [administrator setup guide](setup/README.md), then run the scenarios in the same order as the table above.
+CRC does not provide the instructor environment (operator, object storage, participant projects). The administrator guide installs it (operator, Garage object storage, optional Dev Spaces, participant projects). Follow the CRC instructions in the [administrator setup guide](setup/README.md), then run the scenarios in the same order as the table above.
 
 > **Note:** CRC is meant for small-scale, self-guided use. Your local environment may need more resources than the classroom setup.
 

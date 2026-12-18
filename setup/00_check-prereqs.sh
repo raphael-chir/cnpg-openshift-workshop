@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
 # setup/00_check-prereqs.sh
-# Read-only prerequisite checker for the EDB CNPG OpenShift workshop: nothing is installed or modified.
-# Prerequisites: oc, helm, cluster-admin access. With --crc: crc (OpenShift Local).
-# Usage: ./setup/00_check-prereqs.sh admin [--crc]
+# Read-only prerequisite checker for the standalone workshop on OpenShift Local (CRC): nothing is installed or modified.
+# Checks what the setup scripts need: crc (running), oc, helm, htpasswd, cluster-admin access on the CRC cluster, default StorageClass.
+# Usage: ./setup/00_check-prereqs.sh
 # -----------------------------------------------------------------------------
 set -Eeuo pipefail
 
@@ -15,15 +15,14 @@ source "${REPO_ROOT}/lib/logger.sh"
 source "${REPO_ROOT}/lib/common.sh"
 
 PASS=0; WARN=0; FAIL=0
-CRC_MODE=0
 
 usage() {
   cat <<EOF
-Usage: $(basename "$0") admin [--crc]
+Usage: $(basename "$0")
 
-  admin        Check tooling and cluster-admin access for infrastructure preparation
-  admin --crc  Same, for OpenShift Local: also checks crc is installed and running,
-               and configures oc from 'crc oc-env' if oc is not in PATH
+Checks the prerequisites of the standalone workshop setup on OpenShift Local (CRC): crc installed and running,
+oc (in PATH: run eval "\$(crc oc-env)" otherwise), helm, htpasswd, an oc login on the CRC cluster with cluster-admin
+access, and a default StorageClass.
 
 Read-only: nothing is installed or modified.
 EOF
@@ -43,19 +42,27 @@ OC_OK=0      # oc present
 AUTH_OK=0    # oc authenticated
 
 check_oc() {
-  if have oc; then pass "oc installed"; OC_OK=1; else fail "oc installed (not found in PATH)"; fi
+  if have oc; then pass "oc installed"; OC_OK=1
+  else fail "oc installed (not found in PATH; run: eval \"\$(crc oc-env)\", then re-run this script)"; fi
 }
 
 check_auth() {
   if [[ "${OC_OK}" -ne 1 ]]; then
     fail "OpenShift connection (skipped: oc missing)"; return
   fi
-  local user
+  local user server crc_api=""
   if user="$(oc whoami 2>/dev/null)" && [[ -n "${user}" ]]; then
     pass "OpenShift connection (user: ${user})"; AUTH_OK=1
   else
-    fail "OpenShift connection (API unreachable or not logged in: run 'oc login')"
+    fail "OpenShift connection (API unreachable or not logged in: run 'oc login', see 'crc console --credentials')"
+    return
   fi
+  # The login must target the CRC cluster (API URL as printed by CRC itself), not another cluster.
+  server="$(oc whoami --show-server 2>/dev/null || true)"
+  have crc && crc_api="$(crc console --credentials 2>/dev/null | grep -Eo 'https://[^ ]+:6443' | head -n1 || true)"
+  if [[ -z "${crc_api}" ]]; then warn "CRC cluster (could not read the API URL from 'crc console --credentials'; oc targets ${server})"
+  elif [[ "${server}" == "${crc_api}" ]]; then pass "oc targets the CRC cluster (${server})"
+  else fail "oc targets ${server}, not the CRC cluster ${crc_api} (run 'oc login', see 'crc console --credentials')"; fi
 }
 
 check_default_sc() {
@@ -77,17 +84,12 @@ check_crc() {
   if [[ "${ok}" -ne 1 ]]; then fail "CRC running (skipped: crc missing)"
   elif crc_is_running; then pass "CRC running"
   else fail "CRC running (OpenShift not reported as Running by 'crc status'; start it yourself)"; fi
-  if ! have oc; then
-    if init_oc_from_crc; then pass "oc configured via crc oc-env"
-    else fail "oc configured via crc oc-env (could not configure oc)"; fi
-  fi
 }
 
-run_admin() {
-  [[ "${CRC_MODE}" -eq 1 ]] && check_crc
+run_checks() {
+  check_crc
   check_oc
-  if have helm && [[ -x "$(command -v helm)" ]]; then pass "helm installed"
-  else fail "helm installed (not found or not executable)"; fi
+  if have helm; then pass "helm installed"; else fail "helm installed (not found in PATH)"; fi
   check_auth
 
   if [[ "${AUTH_OK}" -eq 1 ]]; then
@@ -101,18 +103,14 @@ run_admin() {
   fi
 
   check_default_sc
-  if have envsubst; then pass "envsubst installed"
-  else warn "envsubst not installed (part of gettext; on macOS: brew install gettext && brew link --force gettext)"; fi
+  if have htpasswd; then pass "htpasswd installed"
+  else fail "htpasswd installed (not found in PATH; macOS: included; Linux: httpd-tools or apache2-utils)"; fi
 }
 
 main() {
-  case "${1:-}:$#:${2:-}" in
-    admin:1:) ;;
-    admin:2:--crc) CRC_MODE=1 ;;
-    *) usage >&2; exit 2 ;;
-  esac
-  log_section "EDB CNPG Workshop — Prerequisites (admin$([[ "${CRC_MODE}" -eq 1 ]] && echo ' --crc'))"
-  run_admin
+  [[ $# -eq 0 ]] || { usage >&2; exit 2; }
+  log_section "EDB CNPG Workshop — Prerequisites (OpenShift Local)"
+  run_checks
   summary
 }
 

@@ -10,7 +10,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 source "${REPO_ROOT}/lib/ui.sh"
-source "${REPO_ROOT}/setup/workshop.env"
+source "${REPO_ROOT}/lib/logger.sh"
+source "${REPO_ROOT}/lib/common.sh"
+
+require_conf workshop.env PROJECT_PREFIX S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY S3_REGION
 
 # Participant environment
 USER_NAME="$(oc whoami)"
@@ -18,7 +21,7 @@ NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
 CLUSTER_NAME="pg-${USER_NAME}"
 
 # Initialize participant manifests
-"${REPO_ROOT}/setup/init-workshop.sh"
+"${REPO_ROOT}/lib/init-workshop.sh"
 
 show_instruct() {
   ui_note "
@@ -34,7 +37,7 @@ on OpenShift.
 
 ## Features
 - Automatic failover
-- Continuous WAL archiving to MinIO
+- Continuous WAL archiving to S3 object storage
 - Dedicated data and WAL storage
 
 ## What you will learn
@@ -64,8 +67,8 @@ play() {
   ui_command "oc explain clusters.postgresql.k8s.enterprisedb.io.spec"
   ui_pause
 
-  ui_info "Create credentials for MinIO object storage"
-  ui_command "oc create secret generic minio-creds --from-literal=ACCESS_KEY_ID=GKeb9356f0efb58b56ac4c7201 --from-literal=ACCESS_SECRET_KEY=17da42c2e3bd942a3f9a37ac631c21d8734f35e11aea886d943b9e033ade5367 --dry-run=client -o yaml | oc apply -f -"
+  ui_info "Create credentials for S3 object storage (values come from conf/workshop.env)"
+  ui_command "oc create secret generic s3-creds -n ${NAMESPACE} --from-literal=ACCESS_KEY_ID=\"\${S3_ACCESS_KEY_ID}\" --from-literal=ACCESS_SECRET_KEY=\"\${S3_SECRET_ACCESS_KEY}\" --from-literal=REGION=\"\${S3_REGION}\" --dry-run=client -o yaml | oc apply -n ${NAMESPACE} -f -"
   ui_pause
 
   ui_info "Explore the PostgreSQL cluster manifest"
