@@ -19,7 +19,7 @@ USER_NAME="$(oc whoami)"
 NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
 CLUSTER_NAME="pg-${USER_NAME}"
 
-MINOR_IMAGE="docker.enterprisedb.com/k8s/postgresql:17.7"
+MINOR_IMAGE="docker.enterprisedb.com/k8s/postgresql:17.9"
 MAJOR_IMAGE="docker.enterprisedb.com/k8s/postgresql:18"
 
 show_instruct() {

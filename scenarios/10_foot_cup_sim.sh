@@ -11,8 +11,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 source "${REPO_ROOT}/lib/ui.sh"
+source "${REPO_ROOT}/lib/logger.sh"
+source "${REPO_ROOT}/lib/common.sh"
+
+require_conf workshop.env PROJECT_PREFIX
 
 USER_NAME="$(oc whoami)"
+NAMESPACE="${PROJECT_PREFIX}-${USER_NAME}"
 CLUSTER_NAME="pg-${USER_NAME}"
 DB_MANIFEST="${REPO_ROOT}/scenarios/manifests/foot-cup-sim-db.yaml"
 MANIFEST="${REPO_ROOT}/scenarios/manifests/foot-cup-sim.yaml"

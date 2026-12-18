@@ -4,7 +4,7 @@ metadata:
   name: pg-${USER_NAME}
   namespace: ${NAMESPACE}
 spec:
-  imageName: docker.enterprisedb.com/k8s/postgresql:17.5
+  imageName: docker.enterprisedb.com/k8s/postgresql:17.7
   instances: 3
 
   enableSuperuserAccess: true
