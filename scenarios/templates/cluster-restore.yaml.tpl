@@ -5,7 +5,7 @@ metadata:
   namespace: ${NAMESPACE}
 
 spec:
-  imageName: docker.enterprisedb.com/k8s/postgresql:17.6
+  imageName: docker.enterprisedb.com/k8s/postgresql:17.5
   instances: 1
 
   enableSuperuserAccess: true
@@ -18,7 +18,7 @@ spec:
 
   postgresql:
     parameters:
-      max_connections: "200"
+      max_connections: "100"
       shared_buffers: 128MB
       log_checkpoints: "on"
       log_lock_waits: "on"

@@ -4,10 +4,11 @@ metadata:
   name: pg-${USER_NAME}
   namespace: ${NAMESPACE}
 spec:
-  imageName: docker.enterprisedb.com/k8s/postgresql:17.6
+  imageName: docker.enterprisedb.com/k8s/postgresql:17.5
   instances: 3
 
   enableSuperuserAccess: true
+  primaryUpdateMethod: switchover
 
   storage:
     size: 1Gi
@@ -16,7 +17,7 @@ spec:
 
   postgresql:
     parameters:
-      max_connections: "200"
+      max_connections: "100"
       shared_buffers: 128MB
       log_checkpoints: "on"
       log_lock_waits: "on"

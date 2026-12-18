@@ -46,6 +46,10 @@ A valid backup should be available before proceeding.
 }
 
 play() {
+  ui_info "Select your workshop project"
+  ui_command "oc project ${NAMESPACE}"
+  ui_pause
+
   ui_info "Current PostgreSQL version"
   ui_command "oc cnp psql ${CLUSTER_NAME} -- app -c \"SHOW server_version;\""
   ui_pause

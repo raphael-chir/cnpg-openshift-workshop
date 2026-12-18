@@ -26,7 +26,7 @@ show_instruct() {
 ## Objectives
 - Identify the current PostgreSQL primary
 - Simulate permanent loss of its Pod and storage
-- Observe automatic failover
+- Observe automatic failover and primary lease transition
 - Verify cluster recovery
 
 ## Expected outcome
@@ -36,6 +36,10 @@ A replica becomes the new primary and the cluster recovers.
 }
 
 play() {
+  ui_info "Select your workshop project"
+  ui_command "oc project ${NAMESPACE}"
+  ui_pause
+
   local primary
   primary=$(oc get clusters.postgresql.k8s.enterprisedb.io "${CLUSTER_NAME}" -o jsonpath='{.status.currentPrimary}')
   [[ -n "$primary" ]] || { ui_error "No primary found"; return 1; }
@@ -52,11 +56,10 @@ play() {
     --ignore-not-found -o name | tr '\n' ' ')
 
   ui_info "Delete primary Pod and available PVCs"
-  ui_command "oc delete pod/${primary} ${pvc_list} --force --grace-period=0"
-  ui_pause
+  ui_command "oc delete pod/${primary} ${pvc_list} --force --grace-period=0 --wait=false"
 
-  ui_info "Observe automatic failover and primary election"
-  ui_watch "oc get pods -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME} -L k8s.enterprisedb.io/instanceRole"
+  ui_info "Observe automatic failover, primary lease and cluster recovery"
+  ui_watch "oc get clusters.postgresql.k8s.enterprisedb.io ${CLUSTER_NAME}; echo; oc get lease ${CLUSTER_NAME}; echo; oc get pods -l k8s.enterprisedb.io/cluster=${CLUSTER_NAME} -L k8s.enterprisedb.io/instanceRole"
   ui_pause
 
   ui_info "Verify the new PostgreSQL primary"
@@ -67,6 +70,7 @@ play() {
     ui_success "Automatic failover completed: ${primary} -> ${new_primary}"
   else
     ui_warn "Primary has not changed yet. Check cluster status."
+    return 1
   fi
 
   ui_info "Verify PostgreSQL cluster recovery"

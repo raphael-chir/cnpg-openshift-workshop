@@ -50,6 +50,10 @@ A new PostgreSQL cluster is running with restored data.
 }
 
 play() {
+  ui_info "Select your workshop project"
+  ui_command "oc project ${NAMESPACE}"
+  ui_pause
+  
   ui_info "Verify available backups"
   ui_command "oc get backups.postgresql.k8s.enterprisedb.io -o wide"
   ui_pause

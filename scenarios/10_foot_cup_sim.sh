@@ -18,9 +18,6 @@ DB_MANIFEST="${REPO_ROOT}/scenarios/manifests/foot-cup-sim-db.yaml"
 MANIFEST="${REPO_ROOT}/scenarios/manifests/foot-cup-sim.yaml"
 UI_MANIFEST="${REPO_ROOT}/scenarios/manifests/foot-cup-sim-ui.yaml"
 
-# Initialize participant manifests
-"${REPO_ROOT}/lib/init-workshop.sh"
-
 clear
 ui_note "
 # 10 / Foot Cup Sim
@@ -46,6 +43,10 @@ a World Cup simulator whose business logic lives in PostgreSQL.
   all its tables, pgbench included, are deleted.
 - The PostgreSQL cluster itself is never modified.
 "
+ui_pause
+
+ui_info "Select your workshop project"
+ui_command "oc project ${NAMESPACE}"
 ui_pause
 
 ui_info "Inspect the existing PostgreSQL cluster"

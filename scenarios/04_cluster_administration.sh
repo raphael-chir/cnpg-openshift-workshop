@@ -34,6 +34,11 @@ A healthy PostgreSQL cluster with 3 running instances.
 }
 
 play() {
+
+  ui_info "Select your workshop project"
+  ui_command "oc project ${NAMESPACE}"
+  ui_pause
+  
   ui_info "Explore EDB CNPG administration commands"
   ui_command "oc cnp --help"
   ui_pause

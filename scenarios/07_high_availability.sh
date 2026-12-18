@@ -35,6 +35,11 @@ All instances are unfenced and a replica has become primary.
 }
 
 play() {
+
+  ui_info "Select your workshop project"
+  ui_command "oc project ${NAMESPACE}"
+  ui_pause
+  
   local replica
   replica=$(oc get pods -l "k8s.enterprisedb.io/cluster=${CLUSTER_NAME},k8s.enterprisedb.io/instanceRole=replica" -o jsonpath='{.items[0].metadata.name}')
   [[ -n "$replica" ]] || { ui_error "No replica available for fencing"; return 1; }
